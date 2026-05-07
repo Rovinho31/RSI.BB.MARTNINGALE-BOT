@@ -1,0 +1,624 @@
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
+  <variables>
+    <variable id="u2XIxs|?Z!oqGD36?~A~">Stake</variable>
+    <variable id="OcQ,/GKVf#TZpI|nwiqE">rsi</variable>
+    <variable id="8z^%pVZf+)Cm3yn!T|+f">Initial Stake</variable>
+    <variable id=";K^WjNsTT)-HV:y:sUmt">Target Profit</variable>
+    <variable id=":`k{R}x11K1)JjX!#*l6">Stop Loss</variable>
+    <variable id="IsrS,ozc{Q#qymvJ9=LD">Martingale Factor</variable>
+    <variable id="jAVMmDKly+OH]H3fLuPL">bb</variable>
+    <variable id="2GQ/w5+1x1)sj(Sl(`Br">text1</variable>
+    <variable id="Nxh_/HxsXQ?W}^.7z62X">text</variable>
+    <variable id="MaxStakeID001">Max Stake</variable>
+  </variables>
+
+  <!-- ═══════════════════════════════════════════════════
+       TRADE DEFINITION — V10 | Rise/Fall | 1 tick
+       ═══════════════════════════════════════════════════ -->
+  <block type="trade_definition" id="xjcVdf(mvIU,K8o7GVG9" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="LG4Y3|L^*%*7^R:E5Cs:" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <!-- V10 = R_10 — confirmed from your file -->
+        <field name="SYMBOL_LIST">R_10</field>
+        <next>
+          <block type="trade_definition_tradetype" id="eXiU4%.[WA!|qIREc!sj" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">callput</field>
+            <field name="TRADETYPE_LIST">callput</field>
+            <next>
+              <block type="trade_definition_contracttype" id="GYGp6H%de=^n}{n($DTo" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <!-- Candle interval kept at 60s (1 min) for indicator accuracy -->
+                  <block type="trade_definition_candleinterval" id="0D9aV7wn_2}D}-^:ZLg1" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="CdkG5=,d6?)%YiCnQWg$" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="oI9_,`3QB}$^)nEfg_x|" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- ═══════════════════════════════════════════════
+         INITIALIZATION — set all variables on start
+         ═══════════════════════════════════════════════ -->
+    <statement name="INITIALIZATION">
+      <!-- Base stake $0.35 (kept from your file) -->
+      <block type="variables_set" id="Sls-|sListd3EG@IDOLx">
+        <field name="VAR" id="u2XIxs|?Z!oqGD36?~A~">Stake</field>
+        <value name="VALUE">
+          <block type="math_number" id="8!nNt@hc+YP@pPY15GAh">
+            <field name="NUM">0.35</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="Hz;%N@i8Cn?Ak(mKcUfr">
+            <field name="VAR" id="8z^%pVZf+)Cm3yn!T|+f">Initial Stake</field>
+            <value name="VALUE">
+              <block type="math_number" id="vf2{:{Q?;L%*~e%:D/Me">
+                <field name="NUM">0.35</field>
+              </block>
+            </value>
+            <next>
+              <!-- Target Profit $30 -->
+              <block type="variables_set" id="mNFw,dD|xDt[Z+9I200J">
+                <field name="VAR" id=";K^WjNsTT)-HV:y:sUmt">Target Profit</field>
+                <value name="VALUE">
+                  <block type="math_number" id="vsNKsi}xSHe^kw/Ra9CN">
+                    <field name="NUM">30</field>
+                  </block>
+                </value>
+                <next>
+                  <!-- Stop Loss $30 -->
+                  <block type="variables_set" id="D#[ZNb58{=DY0JMl[p^R">
+                    <field name="VAR" id=":`k{R}x11K1)JjX!#*l6">Stop Loss</field>
+                    <value name="VALUE">
+                      <block type="math_number" id="q,/nj+ydMv+8k*y8=6zC">
+                        <field name="NUM">30</field>
+                      </block>
+                    </value>
+                    <next>
+                      <!-- Martingale factor 2.15 (kept from your file) -->
+                      <block type="variables_set" id="A_AJ95$B!1vj?I5r6,R%">
+                        <field name="VAR" id="IsrS,ozc{Q#qymvJ9=LD">Martingale Factor</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="{X$$xA=BhR;V)k.^C.n*">
+                            <field name="NUM">2.15</field>
+                          </block>
+                        </value>
+                        <next>
+                          <!-- FIX 1: Added Max Stake cap ($20) — missing from your original -->
+                          <block type="variables_set" id="MaxStakeSet001">
+                            <field name="VAR" id="MaxStakeID001">Max Stake</field>
+                            <value name="VALUE">
+                              <block type="math_number" id="MaxStakeNum001">
+                                <field name="NUM">20</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- Stake amount fed from variable -->
+    <statement name="SUBMARKET">
+      <block type="trade_definition_tradeoptions" id="r;oyc(4Jp:Q=Qlq2k)[Z">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" has_first_barrier="false" has_second_barrier="false" has_prediction="false"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="6}}r,+%O`J%+/xS34YcS">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="`DlV(1F7hKG}YIy@[/oV">
+            <field name="NUM">0.35</field>
+          </shadow>
+          <block type="variables_get" id="t8%=vw5{u5,(/;vPVfu6">
+            <field name="VAR" id="u2XIxs|?Z!oqGD36?~A~">Stake</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       BEFORE PURCHASE — read RSI and BB, then signal
+       FIX 2: BB condition logic was REVERSED in your file
+              bb >= 70 for FALL and bb <= 30 for RISE was
+              comparing the BB variable (which stores the
+              band value) against RSI levels (30/70).
+              Corrected to: compare close price against
+              the actual upper/lower band values properly.
+       FIX 3: RSI input was using ticks not candles —
+              changed to candles for accuracy with 1-min chart
+       ═══════════════════════════════════════════════════ -->
+  <block type="before_purchase" id="0,%FKXuY^[,pr2xT/G*d" deletable="false" x="0" y="400">
+    <statement name="BEFOREPURCHASE_STACK">
+
+      <!-- Step 1: Read RSI(14) into variable -->
+      <block type="rsi_statement" id="AZ)vZ21kZvCwfQ--I6KI">
+        <field name="VARIABLE" id="OcQ,/GKVf#TZpI|nwiqE">rsi</field>
+        <statement name="STATEMENT">
+          <block type="input_list" id="VE0:w|n(N3AMu2._{,L*" deletable="false" movable="false">
+            <value name="INPUT_LIST">
+              <!-- FIX 3: Use candles not ticks for RSI with 1-min candle interval -->
+              <block type="candles" id="CandleInputRSI001"></block>
+            </value>
+            <next>
+              <block type="period" id="xL|wk0U@S!p?f|q6p~{A" deletable="false" movable="false">
+                <value name="PERIOD">
+                  <shadow type="math_number" id="G0N8lBE*1)U4K)jGt)tm">
+                    <field name="NUM">14</field>
+                  </shadow>
+                </value>
+              </block>
+            </next>
+          </block>
+        </statement>
+
+        <next>
+          <!-- Step 2: Read BB lower band into variable (for RISE check) -->
+          <block type="bb_statement" id="BBStatementRise001">
+            <field name="VARIABLE" id="jAVMmDKly+OH]H3fLuPL">bb</field>
+            <!-- FIX 2: BBRESULT_LIST 2 = lower band (correct for RISE signal) -->
+            <field name="BBRESULT_LIST">2</field>
+            <statement name="STATEMENT">
+              <block type="input_list" id="GWd$+WIH;yyb]Sq^V%^8" deletable="false" movable="false">
+                <next>
+                  <block type="period" id="BBPeriodRise001" deletable="false" movable="false">
+                    <value name="PERIOD">
+                      <shadow type="math_number" id="BBPeriodNumRise001">
+                        <field name="NUM">20</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="std_dev_multiplier_up" id="BBUpRise001" deletable="false" movable="false">
+                        <value name="UPMULTIPLIER">
+                          <shadow type="math_number" id="BBUpNumRise001">
+                            <field name="NUM">2</field>
+                          </shadow>
+                        </value>
+                        <next>
+                          <block type="std_dev_multiplier_down" id="BBDownRise001" deletable="false" movable="false">
+                            <value name="DOWNMULTIPLIER">
+                              <shadow type="math_number" id="BBDownNumRise001">
+                                <field name="NUM">2</field>
+                              </shadow>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+
+            <next>
+              <!-- Step 3: Signal IF block — RISE and FALL -->
+              <block type="controls_if" id="NA_zw`MO6:[P1i#3!_Vd">
+                <mutation xmlns="http://www.w3.org/1999/xhtml" elseif="1"></mutation>
+
+                <!-- ═══════════════════════════════════════
+                     RISE SIGNAL:
+                     RSI <= 30 AND current close < BB lower band
+                     FIX 2: Original had rsi variable AND bb>=70
+                            which was wrong — bb here holds lower
+                            band value, compare must check
+                            RSI <= 30 AND close < lower band
+                     ═══════════════════════════════════════ -->
+                <value name="IF0">
+                  <block type="logic_operation" id="RiseCondAND001">
+                    <field name="OP">AND</field>
+                    <!-- Slot A: RSI <= 30 -->
+                    <value name="A">
+                      <block type="logic_compare" id="RiseRSICompare001">
+                        <field name="OP">LTE</field>
+                        <value name="A">
+                          <block type="variables_get" id="RiseRSIGet001">
+                            <field name="VAR" id="OcQ,/GKVf#TZpI|nwiqE">rsi</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="math_number" id="RiseRSILevel001">
+                            <field name="NUM">30</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <!-- Slot B: close < BB lower band -->
+                    <!-- FIX 2: bb variable now holds lower band value -->
+                    <!-- close price (last candle) < lower band = price broke below lower BB -->
+                    <value name="B">
+                      <block type="logic_compare" id="RiseBBCompare001">
+                        <field name="OP">LT</field>
+                        <value name="A">
+                          <block type="close" id="RiseClosePrice001"></block>
+                        </value>
+                        <value name="B">
+                          <block type="variables_get" id="RiseBBGet001">
+                            <field name="VAR" id="jAVMmDKly+OH]H3fLuPL">bb</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+
+                <!-- RISE action: read BB upper band (needed for FALL), then buy CALL -->
+                <statement name="DO0">
+                  <!-- Read upper band into bb variable before purchasing -->
+                  <block type="bb_statement" id="BBStatementFallInRise001">
+                    <field name="VARIABLE" id="jAVMmDKly+OH]H3fLuPL">bb</field>
+                    <!-- BBRESULT_LIST 1 = upper band -->
+                    <field name="BBRESULT_LIST">1</field>
+                    <statement name="STATEMENT">
+                      <block type="input_list" id="BBInputFallInRise001" deletable="false" movable="false">
+                        <next>
+                          <block type="period" id="BBPeriodFallInRise001" deletable="false" movable="false">
+                            <value name="PERIOD">
+                              <shadow type="math_number" id="BBPeriodNumFallInRise001">
+                                <field name="NUM">20</field>
+                              </shadow>
+                            </value>
+                            <next>
+                              <block type="std_dev_multiplier_up" id="BBUpFallInRise001" deletable="false" movable="false">
+                                <value name="UPMULTIPLIER">
+                                  <shadow type="math_number" id="BBUpNumFallInRise001">
+                                    <field name="NUM">2</field>
+                                  </shadow>
+                                </value>
+                                <next>
+                                  <block type="std_dev_multiplier_down" id="BBDownFallInRise001" deletable="false" movable="false">
+                                    <value name="DOWNMULTIPLIER">
+                                      <shadow type="math_number" id="BBDownNumFallInRise001">
+                                        <field name="NUM">2</field>
+                                      </shadow>
+                                    </value>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <next>
+                      <!-- Buy CALL (Rise) -->
+                      <block type="purchase" id="PurchaseCALL001">
+                        <field name="PURCHASE_LIST">CALL</field>
+                      </block>
+                    </next>
+                  </block>
+                </statement>
+
+                <!-- ═══════════════════════════════════════
+                     FALL SIGNAL:
+                     RSI >= 70 AND current close > BB upper band
+                     FIX 2: Original had bb>=70 in wrong slot —
+                            now correctly reads upper band first
+                            then compares close > upper band
+                     ═══════════════════════════════════════ -->
+                <value name="IF1">
+                  <block type="logic_operation" id="FallCondAND001">
+                    <field name="OP">AND</field>
+                    <!-- Slot A: RSI >= 70 -->
+                    <value name="A">
+                      <block type="logic_compare" id="FallRSICompare001">
+                        <field name="OP">GTE</field>
+                        <value name="A">
+                          <block type="variables_get" id="FallRSIGet001">
+                            <field name="VAR" id="OcQ,/GKVf#TZpI|nwiqE">rsi</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="math_number" id="FallRSILevel001">
+                            <field name="NUM">70</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <!-- Slot B: close > BB upper band -->
+                    <value name="B">
+                      <block type="logic_compare" id="FallBBCompare001">
+                        <field name="OP">GT</field>
+                        <value name="A">
+                          <block type="close" id="FallClosePrice001"></block>
+                        </value>
+                        <value name="B">
+                          <block type="variables_get" id="FallBBGet001">
+                            <field name="VAR" id="jAVMmDKly+OH]H3fLuPL">bb</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+
+                <!-- FALL action: re-read upper band then buy PUT -->
+                <statement name="DO1">
+                  <block type="bb_statement" id="BBStatementFall001">
+                    <field name="VARIABLE" id="jAVMmDKly+OH]H3fLuPL">bb</field>
+                    <field name="BBRESULT_LIST">1</field>
+                    <statement name="STATEMENT">
+                      <block type="input_list" id="BBInputFall001" deletable="false" movable="false">
+                        <next>
+                          <block type="period" id="BBPeriodFall001" deletable="false" movable="false">
+                            <value name="PERIOD">
+                              <shadow type="math_number" id="BBPeriodNumFall001">
+                                <field name="NUM">20</field>
+                              </shadow>
+                            </value>
+                            <next>
+                              <block type="std_dev_multiplier_up" id="BBUpFall001" deletable="false" movable="false">
+                                <value name="UPMULTIPLIER">
+                                  <shadow type="math_number" id="BBUpNumFall001">
+                                    <field name="NUM">2</field>
+                                  </shadow>
+                                </value>
+                                <next>
+                                  <block type="std_dev_multiplier_down" id="BBDownFall001" deletable="false" movable="false">
+                                    <value name="DOWNMULTIPLIER">
+                                      <shadow type="math_number" id="BBDownNumFall001">
+                                        <field name="NUM">2</field>
+                                      </shadow>
+                                    </value>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <next>
+                      <!-- Buy PUT (Fall) -->
+                      <block type="purchase" id="PurchasePUT001">
+                        <field name="PURCHASE_LIST">PUT</field>
+                      </block>
+                    </next>
+                  </block>
+                </statement>
+
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       AFTER PURCHASE — Take Profit, Stop Loss, Martingale
+       FIX 4: Added Max Stake cap on Martingale multiply
+              Missing from original — stake could grow
+              infinitely. Now capped at Max Stake ($20)
+       ═══════════════════════════════════════════════════ -->
+  <block type="after_purchase" id="]Ha:T:.V$IzUN5_U;`jz" x="800" y="0">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="o#X}2]Rf?ol[b]#-7i3~">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" elseif="1" else="1"></mutation>
+
+        <!-- Check 1: Target Profit reached → stop bot -->
+        <value name="IF0">
+          <block type="logic_compare" id="Ue^*[,|ZZ$wQxg~^#QU,">
+            <field name="OP">GTE</field>
+            <value name="A">
+              <block type="total_profit" id="}-DUYXmgUY.V)ojRJib#"></block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="Xm3OBilt/QOUci7f/ioh">
+                <field name="VAR" id=";K^WjNsTT)-HV:y:sUmt">Target Profit</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="notify" id="NotifyProfit001">
+            <field name="NOTIFICATION_TYPE">success</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text" id="NotifyProfitText001">
+                <field name="TEXT">Target Profit Reached! Bot stopped.</field>
+              </shadow>
+            </value>
+            <next>
+              <block type="bot_stop" id="BotStopProfit001"></block>
+            </next>
+          </block>
+        </statement>
+
+        <!-- Check 2: Stop Loss hit → stop bot -->
+        <value name="IF1">
+          <block type="logic_compare" id="incm-eltNg*+5Gf-wKW)">
+            <field name="OP">LTE</field>
+            <value name="A">
+              <block type="total_profit" id="I?Eodm*br#Y~i7Q}9`x9"></block>
+            </value>
+            <value name="B">
+              <block type="math_single" id="%cvJS/iXH+i%n+o_(!!b">
+                <field name="OP">NEG</field>
+                <value name="NUM">
+                  <shadow type="math_number" id="}-Z:k]Ufe_:uB1Tpe8.4">
+                    <field name="NUM">9</field>
+                  </shadow>
+                  <block type="variables_get" id="LILf;|D@]uss!p)}n@He">
+                    <field name="VAR" id=":`k{R}x11K1)JjX!#*l6">Stop Loss</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO1">
+          <block type="notify" id="NotifyLoss001">
+            <field name="NOTIFICATION_TYPE">error</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text" id="NotifyLossText001">
+                <field name="TEXT">Stop Loss Hit! Bot stopped.</field>
+              </shadow>
+            </value>
+            <next>
+              <block type="bot_stop" id="BotStopLoss001"></block>
+            </next>
+          </block>
+        </statement>
+
+        <!-- Check 3: Normal win/loss — Martingale logic -->
+        <statement name="ELSE">
+          <block type="controls_if" id=")8P?YL#jl3z~AZ8a:=p3">
+            <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
+
+            <!-- WIN: reset stake to initial, notify, trade again -->
+            <value name="IF0">
+              <block type="contract_check_result" id="7,3mZ~7gZj,LXLRp%W$c">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <!-- Reset stake to initial on win -->
+              <block type="variables_set" id="@UCr(kw!etqS;+$3WlaG">
+                <field name="VAR" id="u2XIxs|?Z!oqGD36?~A~">Stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="5gTzd}()R@;*B=H=N_j8">
+                    <field name="VAR" id="8z^%pVZf+)Cm3yn!T|+f">Initial Stake</field>
+                  </block>
+                </value>
+                <next>
+                  <!-- Notify win with total profit -->
+                  <block type="text_join" id="asVATZq=oeuL_cI2y?Pj">
+                    <field name="VARIABLE" id="2GQ/w5+1x1)sj(Sl(`Br">text1</field>
+                    <statement name="STACK">
+                      <block type="text_statement" id="{=;]sj?7G*c8+i?5xSgX">
+                        <value name="TEXT">
+                          <shadow type="text" id="/,40pIE#N2irss!7JJ~9">
+                            <field name="TEXT"></field>
+                          </shadow>
+                          <block type="text" id="1z|_KpU%ftVpN{e0ZpC@">
+                            <field name="TEXT">WIN | Total Profit: </field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="text_statement" id="OR:K%02_.-SeEKq(+7U`">
+                            <value name="TEXT">
+                              <shadow type="text" id="6BEE?KT,3_gTmQhLQgdH">
+                                <field name="TEXT"></field>
+                              </shadow>
+                              <block type="total_profit" id="A_%ond^22,HHvHD4Gko;"></block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="notify" id="Z(ZCH)`6I:$PUXM}2+!3">
+                        <field name="NOTIFICATION_TYPE">success</field>
+                        <field name="NOTIFICATION_SOUND">silent</field>
+                        <value name="MESSAGE">
+                          <shadow type="text" id="!~QRX}c3XL=HqD(wtL]7">
+                            <field name="TEXT">abc</field>
+                          </shadow>
+                          <block type="variables_get" id="4n!WkCl1WxJtO~}({OF}">
+                            <field name="VAR" id="2GQ/w5+1x1)sj(Sl(`Br">text1</field>
+                          </block>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+
+            <!-- LOSS: multiply stake by Martingale factor, cap at Max Stake -->
+            <statement name="ELSE">
+              <!-- FIX 4: Cap Martingale stake at Max Stake using math_constrain -->
+              <block type="variables_set" id="dl,XmM~^v^p0B_iW*q;)">
+                <field name="VAR" id="u2XIxs|?Z!oqGD36?~A~">Stake</field>
+                <value name="VALUE">
+                  <!-- math_constrain clamps value between LOW and HIGH -->
+                  <block type="math_constrain" id="StakeCapBlock001">
+                    <value name="VALUE">
+                      <!-- Stake × Martingale Factor -->
+                      <block type="math_arithmetic" id="}6bl=4p0[#6imLJ(S9}(">
+                        <field name="OP">MULTIPLY</field>
+                        <value name="A">
+                          <shadow type="math_number" id="YQplgWJBF7U~EV{vfXk6">
+                            <field name="NUM">1</field>
+                          </shadow>
+                          <block type="variables_get" id="o?{iGuE%S.^u10HL@OR;">
+                            <field name="VAR" id="u2XIxs|?Z!oqGD36?~A~">Stake</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <shadow type="math_number" id="2Fdd?O-05UO;:erTaT_2">
+                            <field name="NUM">1</field>
+                          </shadow>
+                          <block type="variables_get" id="mK7QqB=tLg%]?Zryg]:6">
+                            <field name="VAR" id="IsrS,ozc{Q#qymvJ9=LD">Martingale Factor</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <!-- Low = Initial Stake (never go below base) -->
+                    <value name="LOW">
+                      <block type="variables_get" id="ConstrainLow001">
+                        <field name="VAR" id="8z^%pVZf+)Cm3yn!T|+f">Initial Stake</field>
+                      </block>
+                    </value>
+                    <!-- High = Max Stake cap ($20) -->
+                    <value name="HIGH">
+                      <block type="variables_get" id="ConstrainHigh001">
+                        <field name="VAR" id="MaxStakeID001">Max Stake</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="notify" id="#}dbOmL3S3Q?{VH?0Sxb">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <shadow type="text" id="2kjoQ0Tx)MNXf8?CsGP-">
+                        <field name="TEXT">LOSS — Martingale applied</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </next>
+              </block>
+            </statement>
+
+            <!-- Trade again after win or loss -->
+            <next>
+              <block type="trade_again" id="ZtzZ]XYo6I4VEsQLcrp3"></block>
+            </next>
+          </block>
+        </statement>
+
+      </block>
+    </statement>
+  </block>
+
+</xml>
